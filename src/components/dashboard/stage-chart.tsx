@@ -1,0 +1,4 @@
+"use client";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+const colors=["#635bff","#a69fff","#c5c1ff","#43b99c","#f3a34b","#ef6d79"];
+export function StageChart({data}:{data:{name:string;value:number}[]}) { return <div className="relative h-[205px] w-full"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={58} outerRadius={82} paddingAngle={4} stroke="none">{data.map((x,i)=><Cell key={x.name} fill={colors[i%colors.length]}/>)}</Pie><Tooltip contentStyle={{background:"var(--surface)",border:"1px solid var(--line)",borderRadius:10,fontSize:12}}/></PieChart></ResponsiveContainer><div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><span className="text-2xl font-semibold">{data.reduce((sum,x)=>sum+x.value,0)}</span><span className="text-[10px] text-[var(--muted)]">total deals</span></div></div>; }
