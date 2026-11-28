@@ -16,7 +16,7 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
   const [customers,deals,tasks,revenueDeals,recentCustomers,activities,upcoming,topDeals,chartDeals,users,reps,repUsers]=await Promise.all([
     prisma.customer.count({where:owner}),prisma.deal.count({where:{...owner,stage:{notIn:["WON","LOST"]}}}),prisma.task.count({where:{...owner,status:{in:["TODO","IN_PROGRESS"]}}}),prisma.deal.aggregate({where:{...owner,stage:"WON",wonAt:{gte:start}},_sum:{value:true}}),
     prisma.customer.findMany({where:owner,orderBy:{createdAt:"desc"},take:4,select:{id:true,name:true,company:true,status:true,createdAt:true}}),
-    prisma.activity.findMany({where:admin?{}:{userId:session.user.id},include:{customer:{select:{name:true}},user:{select:{name:true}}},orderBy:{createdAt:"desc"},take:4}),
+    prisma.activity.findMany({where:{...(admin?{}:{userId:session.user.id}),NOT:{description:{startsWith:"[TEAM_AUDIT]"}}},include:{customer:{select:{name:true}},user:{select:{name:true}}},orderBy:{createdAt:"desc"},take:4}),
     prisma.task.findMany({where:{...owner,status:{in:["TODO","IN_PROGRESS"]},dueDate:{gte:new Date()}},include:{customer:{select:{name:true}}},orderBy:{dueDate:"asc"},take:4}),
     prisma.deal.findMany({where:{...owner,stage:{notIn:["WON","LOST"]}},include:{customer:{select:{name:true,company:true}}},orderBy:{value:"desc"},take:4}),
     prisma.deal.findMany({where:{...owner,stage:"WON",wonAt:{gte:new Date(new Date().getFullYear(),new Date().getMonth()-5,1)}},select:{value:true,wonAt:true}}),

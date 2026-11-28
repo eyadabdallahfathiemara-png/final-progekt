@@ -50,7 +50,6 @@ function GlobalSearch() {
     <div className="flex items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2 text-xs text-[var(--muted)] focus-within:border-[#aaa5ff]">
       <Search size={14} className="shrink-0" />
       <input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)} onFocus={() => setOpen(true)} placeholder="Search anything..." aria-label="Search customers, deals, and tasks" className="min-w-0 flex-1 bg-transparent text-xs text-[var(--foreground)] outline-none placeholder:text-[var(--muted)]" />
-      <kbd className="hidden rounded border border-[var(--line)] px-1.5 py-0.5 text-[10px] lg:inline">⌘ K</kbd>
     </div>
     {open && query.trim().length >= 2 && <div className="absolute left-0 top-11 z-50 max-h-[min(65vh,420px)] w-[min(88vw,380px)] overflow-y-auto rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
       {loading && <p className="px-3 py-3 text-xs text-[var(--muted)]">Searching…</p>}
@@ -60,11 +59,14 @@ function GlobalSearch() {
   </div>;
 }
 
-export function Topbar({ name }: { name: string }) {
+const mobileWorkspaceItems: [string, string][] = [["Dashboard","/dashboard"],["Customers","/customers"],["Deals","/deals"],["Tasks","/tasks"],["Calendar","/calendar"],["AI assistant","/ai-assistant"]];
+
+export function Topbar({ name, showTeamActivity }: { name: string; showTeamActivity: boolean }) {
   const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const manageItems: [string, string][] = showTeamActivity ? [["Settings","/settings"],["Team activity","/team-activity"]] : [["Settings","/settings"]];
 
   async function toggleTheme() {
     const previous = resolvedTheme === "dark" ? "dark" : "light";
@@ -76,7 +78,7 @@ export function Topbar({ name }: { name: string }) {
 
   return <header className="relative z-30 flex h-[68px] items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface)] px-4 md:px-8">
     <div className="flex min-w-0 flex-1 items-center gap-3">
-      <details className="relative md:hidden"><summary aria-label="Open navigation" className="list-none cursor-pointer text-[var(--muted)]"><Menu size={20} /></summary><nav className="absolute left-0 top-8 z-50 w-48 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">{[["Dashboard","/dashboard"],["Customers","/customers"],["Deals","/deals"],["Tasks","/tasks"],["Calendar","/calendar"],["AI assistant","/ai-assistant"],["Settings","/settings"]].map(([label,href])=><Link key={href} href={href} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")} aria-current={pathname===href?"page":undefined} className={`block rounded-lg px-3 py-2 text-xs hover:bg-[var(--background)] ${pathname===href?"bg-[var(--background)] font-semibold text-[var(--foreground)]":"text-[var(--muted)]"}`}>{label}</Link>)}</nav></details>
+      <details className="relative md:hidden"><summary aria-label="Open navigation" className="list-none cursor-pointer text-[var(--muted)]"><Menu size={20} /></summary><nav className="absolute left-0 top-8 z-50 w-48 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">{mobileWorkspaceItems.map(([label,href])=><Link key={href} href={href} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")} aria-current={pathname===href?"page":undefined} className={`block rounded-lg px-3 py-2 text-xs hover:bg-[var(--background)] ${pathname===href?"bg-[var(--background)] font-semibold text-[var(--foreground)]":"text-[var(--muted)]"}`}>{label}</Link>)}<div className="px-3 pb-1 pt-3 text-[9px] font-semibold uppercase tracking-[.12em] text-[var(--muted)]">Manage</div>{manageItems.map(([label,href])=><Link key={href} href={href} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")} aria-current={pathname===href?"page":undefined} className={`block rounded-lg px-3 py-2 text-xs hover:bg-[var(--background)] ${pathname===href?"bg-[var(--background)] font-semibold text-[var(--foreground)]":"text-[var(--muted)]"}`}>{label}</Link>)}</nav></details>
       <GlobalSearch />
     </div>
     <div className="flex shrink-0 items-center gap-1 sm:gap-2"><button className="flex size-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--background)]" aria-label="Notifications"><Bell size={17} /></button><button className="flex size-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--background)]" aria-label="Toggle theme" onClick={() => void toggleTheme()}>{mounted && resolvedTheme === "dark" ? <Sun size={17} /> : <Moon size={17} />}</button><div className="ml-1 h-7 border-l border-[var(--line)]" /><button onClick={() => signOut({ callbackUrl: "/login" })} className="ml-1 flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-xs font-medium hover:bg-[var(--background)] sm:ml-2 sm:px-2"><span className="flex size-7 items-center justify-center rounded-full bg-[#e8e6ff] text-[10px] font-bold text-[#5149d8]">{name.split(" ").map(part => part[0]).slice(0,2).join("")}</span><span className="hidden sm:block">{name}</span></button></div>

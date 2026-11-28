@@ -17,7 +17,7 @@ async function crmContext(userId:string,role:string) {
     prisma.task.findMany({where:{...taskWhere,status:{in:["TODO","IN_PROGRESS"]},dueDate:{lt:new Date()}},include:{customer:{select:{name:true}},assignedTo:{select:{name:true}}},orderBy:{dueDate:"asc"},take:20}),
     prisma.deal.findMany({where:{...dealWhere,stage:{notIn:["WON","LOST"]}},include:{customer:{select:{name:true,company:true}},assignedTo:{select:{name:true}}},orderBy:{expectedCloseDate:"asc"},take:30}),
     prisma.customer.findMany({where:customerWhere,select:{name:true,company:true,status:true,createdAt:true},orderBy:{updatedAt:"desc"},take:60}),
-    prisma.activity.findMany({where:all?{}:{userId},include:{customer:{select:{name:true}},user:{select:{name:true}}},orderBy:{createdAt:"desc"},take:15}),
+    prisma.activity.findMany({where:{...(all?{}:{userId}),NOT:{description:{startsWith:"[TEAM_AUDIT]"}}},include:{customer:{select:{name:true}},user:{select:{name:true}}},orderBy:{createdAt:"desc"},take:15}),
   ]);
   const reps=all?await prisma.deal.groupBy({by:["assignedToId"],where:{stage:"WON"},_sum:{value:true},orderBy:{_sum:{value:"desc"}},take:8}):[];
   const repNames=reps.length?await prisma.user.findMany({where:{id:{in:reps.map(r=>r.assignedToId)}},select:{id:true,name:true}}):[];
